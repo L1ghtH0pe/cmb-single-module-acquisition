@@ -292,10 +292,15 @@ cmake --build build-aarch64 --target sender -j"$(nproc)"
 C="--config configs/ps-boards.example.conf"
 ./tools/deploy_ps_boards.py --role check  $C          # 确认每块板子能 ping、能 ssh、sender 已就位
 ./tools/deploy_ps_boards.py --role deploy $C          # scp 二进制到每块板子
-./tools/deploy_ps_boards.py --role sender $C --frames 8640000 --rate-hz 200
 ```
 
-对应的 receiver 不变，仍然用 `run-multi-host.sh --role receiver` 或单独起 `./build/receiver`，按 `ps-boards.example.conf` 里的 `port`/`module_id` 为每块板子起一个。
+`deploy_ps_boards.py` 的 `receiver`/`sender` 角色分两步跑（先在控制主机起 receiver，等全部 `listening` 后再单独跑 `--role sender` 远程触发板子发送），用于和 16 路模拟软件的 receiver 协同；`soak` 角色把两步合成一条命令，便于单独对 PS 端板子做压测摘要：
+
+```bash
+./tools/deploy_ps_boards.py --role soak $C --frames 8640000 --rate-hz 200 --output <输出目录>
+```
+
+`soak` 结束后在 `<输出目录>/soak-report.csv` 汇总每块板子的 `frame_count`、`crc_error_count`、`recv_deadline_miss_count` 等指标并给出 PASS/FAIL；输出目录已有结果时拒绝覆盖。
 
 板子侧的网络配置（固定 IP）要写在 `/etc/systemd/network/*.network`，不是 `/etc/network/interfaces`——这套 PetaLinux 镜像用 systemd-networkd 管理网络，`ifupdown` 风格的配置文件会被静默忽略。
 
