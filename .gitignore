@@ -1,5 +1,7 @@
 .claude/
 build/
+build-aarch64/
+configs/*.local.conf
 logs/
 captures/raw/
 captures/meta/

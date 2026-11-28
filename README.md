@@ -258,7 +258,9 @@ module_id tx_iface rx_iface tx_ip rx_ip port tx_namespace rx_namespace
 
 ### 多路测试（测试方案流程）
 
-`run-multi-host.sh` 按配置文件批量运行各路，共 4 个角色：
+19 个探测模块的 module_id 分配：**0..2 是真实 Zynq PS 端板子**（见下方"PS 端板子部署"一节），**3..18 是单台主机上的 16 路数据模拟软件**，两者共用同一组 receiver，端口统一编号 19000..19018 避免冲突。
+
+`run-multi-host.sh` 按配置文件批量运行模拟软件这 16 路，共 4 个角色：
 
 | 角色 | 主机 | 作用 |
 |---|---|---|
@@ -268,14 +270,34 @@ module_id tx_iface rx_iface tx_ip rx_ip port tx_namespace rx_namespace
 | `report` | 控制主机 | 每路用 frame_compare 比对源数据与接收数据，生成 `report.md`、`report.csv` |
 
 ```bash
-C="--config configs/sim-17.conf --frames 8640000 --rate-hz 200"
+C="--config configs/sim-16.example.conf --frames 8640000 --rate-hz 200"
 ./tools/run-multi-host.sh --role prepare  $C --source-dir <源数据目录>
 ./tools/run-multi-host.sh --role receiver $C --output <输出目录>
 ./tools/run-multi-host.sh --role sender   $C --source-dir <源数据目录> --output <输出目录>
 ./tools/run-multi-host.sh --role report   $C --source-dir <源数据目录> --output <输出目录>
 ```
 
-`configs/sim-17.example.conf` 是 17 路现场配置模板，`configs/sim-17.localhost.conf` 用于在一台机器上演练。启动前检查磁盘空间；输出目录已有结果时拒绝覆盖。
+`configs/sim-16.example.conf` 是 16 路现场配置模板（module_id 3..18），`configs/sim-16.localhost.conf` 用于在一台机器上演练。启动前检查磁盘空间；输出目录已有结果时拒绝覆盖。
+
+### PS 端板子部署（module_id 0..2）
+
+三块 Zynq MPSoC 板子通过各自的电转光模块 + 光纤连回控制主机，跑交叉编译出的 `sender` 二进制，不是本机进程，用 `tools/deploy_ps_boards.py` 以 SSH/SCP 远程操作：
+
+```bash
+# 交叉编译（需要先装好 aarch64-linux-gnu-g++-11；sysroot 的 glibc 版本可能比板子新，
+# 工具链里已经加了静态链接避免这个问题，见 cmake/toolchain-aarch64-petalinux.cmake）
+cmake -S . -B build-aarch64 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-aarch64-petalinux.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-aarch64 --target sender -j"$(nproc)"
+
+C="--config configs/ps-boards.example.conf"
+./tools/deploy_ps_boards.py --role check  $C          # 确认每块板子能 ping、能 ssh、sender 已就位
+./tools/deploy_ps_boards.py --role deploy $C          # scp 二进制到每块板子
+./tools/deploy_ps_boards.py --role sender $C --frames 8640000 --rate-hz 200
+```
+
+对应的 receiver 不变，仍然用 `run-multi-host.sh --role receiver` 或单独起 `./build/receiver`，按 `ps-boards.example.conf` 里的 `port`/`module_id` 为每块板子起一个。
+
+板子侧的网络配置（固定 IP）要写在 `/etc/systemd/network/*.network`，不是 `/etc/network/interfaces`——这套 PetaLinux 镜像用 systemd-networkd 管理网络，`ifupdown` 风格的配置文件会被静默忽略。
 
 ### 单路双机运行
 
