@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-FRAME_BYTES = 4 + 44 + 1704 * 8 + 4  # wire frame, stored as-is in .bin
+FRAME_BYTES = 4 + 44 + 1704 * 4 + 4  # wire frame, stored as-is in .bin
 FRAME_ID_OFFSET = 16
 
 

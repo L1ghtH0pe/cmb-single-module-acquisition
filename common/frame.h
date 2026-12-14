@@ -9,12 +9,12 @@
 namespace cmb::proto {
 
 inline constexpr std::uint32_t kFrameMagic = 0x434D4231;  // CMB1
-inline constexpr std::uint16_t kProtocolVersion = 2;
+inline constexpr std::uint16_t kProtocolVersion = 3;
 inline constexpr std::uint16_t kChannelCount = 1704;
 inline constexpr std::uint16_t kSampleRateHz = 200;      // default frame rate; configurable per run
 inline constexpr std::uint16_t kMaxSampleRateHz = 1000;
-inline constexpr std::uint16_t kSampleFormatComplexInt32 = 1;  // per channel: int32_le re, then int32_le im
-inline constexpr std::size_t kSampleBytes = 2 * sizeof(std::int32_t);
+inline constexpr std::uint16_t kSampleFormatInt32 = 2;  // per channel: one int32_le (value 1 was v2 complex int32, retired)
+inline constexpr std::size_t kSampleBytes = sizeof(std::int32_t);
 inline constexpr std::size_t kPayloadBytes = kChannelCount * kSampleBytes;
 inline constexpr std::size_t kHeaderSize = 44;
 inline constexpr std::size_t kFramePrefixSize = sizeof(std::uint32_t);
@@ -32,22 +32,15 @@ struct FrameHeader {
     std::uint64_t timestamp_ns{0};
     std::uint16_t channel_count{kChannelCount};
     std::uint16_t sample_rate_hz{kSampleRateHz};
-    std::uint16_t sample_format{kSampleFormatComplexInt32};
+    std::uint16_t sample_format{kSampleFormatInt32};
     std::uint16_t reserved{0};
     std::uint32_t payload_len{static_cast<std::uint32_t>(kPayloadBytes)};
     std::uint32_t header_crc{0};
 };
 
-struct ComplexSample {
-    std::int32_t re{0};
-    std::int32_t im{0};
-
-    bool operator==(const ComplexSample&) const = default;
-};
-
 struct Frame {
     FrameHeader header{};
-    std::vector<ComplexSample> payload{};  // payload[channel]
+    std::vector<std::int32_t> payload{};  // payload[channel]
     std::uint32_t payload_crc{0};
 };
 

@@ -2,8 +2,8 @@
 //
 // usage: frame_gen <output.bin> <frame_count> [--module-id <id>] [--pattern counter|random] [--seed <n>] [--rate-hz <n>]
 //
-// counter: same deterministic values as the live sender (re = frame_id + channel, im = ~re).
-// random:  pseudo-random int32 re/im from a seeded xorshift64*, so every bit position is exercised.
+// counter: same deterministic values as the live sender (frame_id + channel, bit-inverted on odd channels).
+// random:  pseudo-random int32 per channel from a seeded xorshift64*, so every bit position is exercised.
 // timestamp_ns is set to frame_id / rate_hz seconds so the file is reproducible.
 
 #include "common/capture_writer.h"
@@ -24,16 +24,9 @@ struct Options {
     std::uint64_t frames{0};
     std::uint16_t module_id{0};
     bool random{false};
-    std::uint64_t seed{0x434D4231ULL};
+    std::uint64_t seed{cmb::sender::kDefaultSeed};
     std::uint16_t rate_hz{cmb::proto::kSampleRateHz};
 };
-
-std::uint64_t xorshift64star(std::uint64_t& state) {
-    state ^= state >> 12;
-    state ^= state << 25;
-    state ^= state >> 27;
-    return state * 0x2545F4914F6CDD1DULL;
-}
 
 Options parse(int argc, char** argv) {
     Options options;
@@ -74,9 +67,7 @@ Options parse(int argc, char** argv) {
     if (options.frames == 0) {
         throw std::invalid_argument("frame_count must be positive");
     }
-    if (options.seed == 0) {
-        options.seed = 1;  // xorshift state must be nonzero
-    }
+    options.seed = cmb::sender::normalize_seed(options.seed);
     return options;
 }
 
@@ -103,14 +94,7 @@ int main(int argc, char** argv) {
     {
         cmb::common::CaptureWriter writer{tmp_dir, static_cast<std::size_t>(options.frames)};
         for (std::uint64_t id = 0; id < options.frames; ++id) {
-            cmb::sender::fill_frame(frame, id, id * 1'000'000'000ULL / options.rate_hz, options.module_id, options.rate_hz);
-            if (options.random) {
-                for (auto& sample : frame.payload) {
-                    const auto word = xorshift64star(state);
-                    sample = {static_cast<std::int32_t>(static_cast<std::uint32_t>(word)),
-                              static_cast<std::int32_t>(static_cast<std::uint32_t>(word >> 32))};
-                }
-            }
+            cmb::sender::fill_frame_reproducible(frame, id, options.module_id, options.rate_hz, options.random, state);
             cmb::proto::serialize_frame_into(frame, bytes);
             if (!writer.write(bytes)) {
                 std::cerr << "frame_gen: failed to write frame " << id << "\n";

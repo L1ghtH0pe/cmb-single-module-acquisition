@@ -8,7 +8,7 @@ exactly what was injected. The wire format and field map are re-implemented here
 (independent of the C++ code) so the reported offsets/fields are cross-checked.
 
 --source      use an existing capture (e.g. an optical-loopback source.bin)
---exhaustive  flip every byte offset of a frame (13684 frames, ~187 MB);
+--exhaustive  flip every byte offset of a frame (6868 frames, ~47 MB);
               default flips every header/CRC byte and a spread of payload bytes.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from pathlib import Path
 HEADER_LEN = 44
 CHANNELS = 1704
 PAYLOAD_OFFSET = 4 + HEADER_LEN
-PAYLOAD_LEN = CHANNELS * 8
+PAYLOAD_LEN = CHANNELS * 4
 FRAME_BYTES = PAYLOAD_OFFSET + PAYLOAD_LEN + 4
 HEADER_FIELDS = [  # (end offset within the frame, name)
     (4, "header_len"), (8, "header.magic"), (10, "header.version"), (12, "header.header_size"),
@@ -44,7 +44,7 @@ def field_name(offset: int) -> str:
             return name
     if offset < PAYLOAD_OFFSET + PAYLOAD_LEN:
         rel = offset - PAYLOAD_OFFSET
-        return f"payload[channel={rel // 8}].{'re' if rel % 8 < 4 else 'im'}"
+        return f"payload[channel={rel // 4}]"
     return "payload_crc"
 
 
@@ -113,7 +113,7 @@ def bit_flip_sweep(r: Runner, base: list[bytearray], exhaustive: bool) -> None:
         offsets = list(range(FRAME_BYTES))
     else:
         payload = list(range(PAYLOAD_OFFSET, PAYLOAD_OFFSET + PAYLOAD_LEN, 37))
-        payload += [PAYLOAD_OFFSET + 8 * ch + k for ch in (0, 1, 852, 1703) for k in range(8)]
+        payload += [PAYLOAD_OFFSET + 4 * ch + k for ch in (0, 1, 852, 1703) for k in range(4)]
         offsets = sorted(set(range(PAYLOAD_OFFSET)) | set(payload) | set(range(FRAME_BYTES - 4, FRAME_BYTES)))
     # Expected side: n copies of the template with frame_id = n and resealed CRCs.
     expected_frames, actual_frames = [], []
@@ -193,9 +193,9 @@ def main() -> int:
 
         # --- payload values
         f = [bytearray(x) for x in base]
-        f[10][PAYLOAD_OFFSET + 8 * 1703 + 7] ^= 0x80  # sign bit of the last channel's im
-        r.case("sign bit of last channel im", r.write("sign", f), code=1,
-               contains=[f"MISMATCH frame_id={b + 10} ", "field=payload[channel=1703].im", "payload crc mismatch"],
+        f[10][PAYLOAD_OFFSET + 4 * 1703 + 3] ^= 0x80  # sign bit of the last channel
+        r.case("sign bit of last channel", r.write("sign", f), code=1,
+               contains=[f"MISMATCH frame_id={b + 10} ", "field=payload[channel=1703]", "payload crc mismatch"],
                counts={"mismatched": 1, "identical": n - 1})
         f = [bytearray(x) for x in base]
         f[11][PAYLOAD_OFFSET:PAYLOAD_OFFSET + PAYLOAD_LEN] = bytes(PAYLOAD_LEN)
@@ -215,21 +215,17 @@ def main() -> int:
         else:
             print(f"[PASS] differing_bytes={nonzero} matches independent count")
         f = [bytearray(x) for x in base]
-        f[12][PAYLOAD_OFFSET:PAYLOAD_OFFSET + 8], f[12][PAYLOAD_OFFSET + 8:PAYLOAD_OFFSET + 16] = \
-            f[12][PAYLOAD_OFFSET + 8:PAYLOAD_OFFSET + 16], f[12][PAYLOAD_OFFSET:PAYLOAD_OFFSET + 8]
+        f[12][PAYLOAD_OFFSET:PAYLOAD_OFFSET + 4], f[12][PAYLOAD_OFFSET + 4:PAYLOAD_OFFSET + 8] = \
+            f[12][PAYLOAD_OFFSET + 4:PAYLOAD_OFFSET + 8], f[12][PAYLOAD_OFFSET:PAYLOAD_OFFSET + 4]
         r.case("channels 0 and 1 swapped", r.write("chswap", f), code=1,
-               contains=[f"MISMATCH frame_id={b + 12} ", "field=payload[channel=0].re"])
-        f = [bytearray(x) for x in base]
-        for k in range(4):  # swap re/im of channel 5
-            f[13][PAYLOAD_OFFSET + 40 + k], f[13][PAYLOAD_OFFSET + 44 + k] = f[13][PAYLOAD_OFFSET + 44 + k], f[13][PAYLOAD_OFFSET + 40 + k]
-        r.case("re/im swapped in channel 5", r.write("reim", f), code=1, contains=["field=payload[channel=5].re"])
+               contains=[f"MISMATCH frame_id={b + 12} ", "field=payload[channel=0]"])
 
         # --- tampering that keeps every CRC valid: only the byte compare can catch it
         f = [bytearray(x) for x in base]
-        f[20][PAYLOAD_OFFSET + 8 * 100] ^= 0x01
+        f[20][PAYLOAD_OFFSET + 4 * 100] ^= 0x01
         reseal(f[20])
         r.case("payload changed + CRCs recomputed", r.write("reseal", f), code=1,
-               contains=[f"MISMATCH frame_id={b + 20} ", "field=payload[channel=100].re"],
+               contains=[f"MISMATCH frame_id={b + 20} ", "field=payload[channel=100]"],
                counts={"mismatched": 1, "invalid": 0})
         f = [bytearray(x) for x in base]
         struct.pack_into("<Q", f[21], 24, struct.unpack_from("<Q", f[21], 24)[0] + 1)

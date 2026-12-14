@@ -19,7 +19,7 @@ from pathlib import Path
 HEADER_LEN = 44
 EXPECTED_RATE = 200  # overridden by --rate-hz
 CHANNELS = 1704
-PAYLOAD_LEN = CHANNELS * 8
+PAYLOAD_LEN = CHANNELS * 4
 FRAME_BYTES = 4 + HEADER_LEN + PAYLOAD_LEN + 4
 # magic, version, header_size, module_id, flags, frame_id, timestamp_ns,
 # channel_count, sample_rate_hz, sample_format, reserved, payload_len, header_crc
@@ -38,9 +38,9 @@ def check_frame(frame: bytes) -> tuple[int | None, str]:
     header = frame[4:4 + HEADER_LEN]
     (magic, version, header_size, _module, _flags, frame_id, _ts,
      channels, rate, fmt, _reserved, payload_len, header_crc) = HEADER.unpack(header)
-    expected = {"magic": (magic, 0x434D4231), "version": (version, 2), "header_size": (header_size, 44),
+    expected = {"magic": (magic, 0x434D4231), "version": (version, 3), "header_size": (header_size, 44),
                 "channel_count": (channels, CHANNELS), "sample_rate_hz": (rate, EXPECTED_RATE),
-                "sample_format": (fmt, 1), "payload_len": (payload_len, PAYLOAD_LEN)}
+                "sample_format": (fmt, 2), "payload_len": (payload_len, PAYLOAD_LEN)}
     for name, (got, want) in expected.items():
         if got != want:
             return frame_id, f"{name}={got} (want {want})"

@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1085" viewBox="0 0 1800 1085"
+     font-family="Noto Sans CJK SC, Droid Sans Fallback, sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 30px; font-weight: 700; fill: #1f2937; }
+      .sub   { font-size: 16px; fill: #4b5563; }
+      .h     { font-size: 19px; font-weight: 700; fill: #111827; }
+      .hs    { font-size: 16px; font-weight: 700; fill: #111827; }
+      .t     { font-size: 15px; fill: #1f2937; }
+      .tb    { font-size: 16px; font-weight: 700; fill: #111827; }
+      .s     { font-size: 13px; fill: #4b5563; }
+      .mono  { font-family: DejaVu Sans Mono, monospace; font-size: 13px; fill: #111827; }
+      .lbl   { font-size: 13px; fill: #1f2937; }
+      .m     { font-size: 11px; font-weight: 700; fill: #0b2e4f; }
+      .fl    { font-size: 12px; fill: #1864ab; }
+      .host  { fill: #eef4ff; stroke: #3b5bdb; stroke-width: 2.5; }
+      .sw    { fill: #fff4e6; stroke: #e8590c; stroke-width: 2.5; }
+      .board { fill: #ebfbee; stroke: #2f9e44; stroke-width: 2.5; }
+      .list  { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+      .nic   { fill: #ffffff; stroke: #495057; stroke-width: 1.5; }
+      .port  { fill: #d0ebff; stroke: #1864ab; stroke-width: 1.2; }
+      .sfp10 { fill: #4dabf7; stroke: #1864ab; stroke-width: 1.3; }
+      .sfp1  { fill: #ffd43b; stroke: #e67700; stroke-width: 1.3; }
+      .conv  { fill: #f3d9fa; stroke: #9c36b5; stroke-width: 1.8; }
+      .rj45  { fill: #ced4da; stroke: #495057; stroke-width: 1.2; }
+      .mm    { stroke: #1c7ed6; stroke-width: 3.2; fill: none; }
+      .cu    { stroke: #343a40; stroke-width: 3.5; fill: none; }
+      .flbg  { fill: #ffffff; stroke: #1c7ed6; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1800" height="1085" fill="#ffffff"/>
+  <text x="900" y="45" text-anchor="middle" class="title">CMB 19 路数据获取系统 硬件连接拓扑</text>
+  <text x="900" y="74" text-anchor="middle" class="sub">19 个探测模块 × 1704 通道 × 32 bit × 200 Hz；每路帧长 6868 B，约 11 Mbit/s；19 路合计约 209 Mbit/s</text>
+
+  <rect x="50" y="95" width="560" height="205" rx="8" class="list"/>
+  <text x="70" y="122" class="hs">设备清单</text>
+  <text x="70" y="148" class="lbl">上位机 ×1（HP Z440）· 下位机 ×1（浪潮 NP5570M5）· T510 读出板 ×3</text>
+  <text x="70" y="172" class="lbl">万兆光纤交换机 ×1（使用 20 个 SFP+ 端口）</text>
+  <text x="70" y="196" class="lbl">万兆光网卡（10G SFP+）：</text>
+  <text x="86" y="218" class="s">上位机 Intel 82599ES ×1</text>
+  <text x="86" y="238" class="s">下位机 四口万兆光网卡 ×4，共 16 个光口（#1 为 Intel X710）</text>
+  <text x="70" y="262" class="lbl">光电转换器 ×3（T510 电口转光口）· 网线 ×3</text>
+  <text x="70" y="286" class="s">USB-UART 串口仅用于调试，图中未画</text>
+
+  <rect x="1190" y="95" width="560" height="205" rx="8" class="list"/>
+  <text x="1210" y="122" class="hs">光模块与光纤清单</text>
+  <rect x="1213" y="134" width="44" height="18" rx="3" class="sfp10"/><text x="1235" y="147" text-anchor="middle" class="m">10G</text>
+  <text x="1265" y="148" class="lbl">万兆光模块 XG-SFP-SR（850nm 多模）×34</text>
+  <text x="1265" y="168" class="s">上位机 1 · 交换机上联 1 · 下位机 16 · 交换机下联 16</text>
+  <rect x="1213" y="182" width="44" height="18" rx="3" class="sfp1"/><text x="1235" y="195" text-anchor="middle" class="m">1G</text>
+  <text x="1265" y="196" class="lbl">千兆光模块（850nm 多模）×6，仅 T510 链路使用</text>
+  <text x="1265" y="216" class="s">光电转换器 3 · 交换机对应端口 3</text>
+  <path d="M1213 240 L1257 240" class="mm"/>
+  <text x="1265" y="245" class="lbl">多模双芯光纤 OM3/OM4，LC-LC ×20</text>
+  <text x="1265" y="265" class="s">上联 1 · T510 3 · 下位机 16</text>
+  <text x="1210" y="289" class="s">每根光纤两端各插一个光模块，两端均为 850nm 多模</text>
+  <rect x="655" y="95" width="490" height="190" rx="10" class="host"/>
+  <text x="900" y="125" text-anchor="middle" class="h">上位机（控制主机）</text>
+  <text x="900" y="147" text-anchor="middle" class="s">HP Z440 Workstation · 运行 19 路 receiver 与测试报告</text>
+  <rect x="710" y="160" width="380" height="80" rx="6" class="nic"/>
+  <text x="900" y="184" text-anchor="middle" class="t">万兆光网卡 Intel 82599ES 10G SFP+</text>
+  <rect x="835" y="200" width="130" height="42" rx="4" class="port"/>
+  <text x="900" y="217" text-anchor="middle" class="mono">ens4f0</text>
+  <text x="900" y="234" text-anchor="middle" class="mono">192.168.1.10</text>
+  <rect x="878" y="244" width="44" height="22" rx="3" class="sfp10"/><text x="900" y="259" text-anchor="middle" class="m">10G</text>
+  <path d="M900 266 L900 342" class="mm"/>
+  <rect x="882" y="294" width="36" height="20" rx="3" class="flbg"/><text x="900" y="308" text-anchor="middle" class="fl">多模</text>
+  <rect x="50" y="360" width="1700" height="110" rx="10" class="sw"/>
+  <text x="900" y="400" text-anchor="middle" class="h">万兆光纤交换机（20 个 SFP+ 端口，同一二层网段 192.168.1.0/24）</text>
+  <text x="900" y="426" text-anchor="middle" class="s">接 T510 的 3 个端口插千兆光模块（SFP+ 端口兼容千兆）；上联和接下位机的 17 个端口插万兆 XG-SFP-SR</text>
+  <rect x="878" y="342" width="44" height="24" rx="3" class="sfp10"/><text x="900" y="358" text-anchor="middle" class="m">10G</text>
+  <rect x="123" y="455" width="44" height="26" rx="3" class="sfp1"/><text x="145" y="472" text-anchor="middle" class="m">1G</text>
+  <rect x="293" y="455" width="44" height="26" rx="3" class="sfp1"/><text x="315" y="472" text-anchor="middle" class="m">1G</text>
+  <rect x="463" y="455" width="44" height="26" rx="3" class="sfp1"/><text x="485" y="472" text-anchor="middle" class="m">1G</text>
+  <rect x="640" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="662" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="702" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="724" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="764" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="786" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="826" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="848" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="922" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="944" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="984" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1006" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1046" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1068" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1108" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1130" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1204" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1226" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1266" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1288" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1328" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1350" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1390" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1412" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1486" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1508" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1548" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1570" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1610" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1632" y="472" text-anchor="middle" class="m">10G</text>
+  <rect x="1672" y="455" width="44" height="26" rx="3" class="sfp10"/><text x="1694" y="472" text-anchor="middle" class="m">10G</text>
+  <path d="M145 481 L145 598" class="mm"/>
+  <rect x="127" y="525" width="36" height="20" rx="3" class="flbg"/><text x="145" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M315 481 L315 598" class="mm"/>
+  <rect x="297" y="525" width="36" height="20" rx="3" class="flbg"/><text x="315" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M485 481 L485 598" class="mm"/>
+  <rect x="467" y="525" width="36" height="20" rx="3" class="flbg"/><text x="485" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M662 481 L662 590" class="mm"/>
+  <rect x="644" y="525" width="36" height="20" rx="3" class="flbg"/><text x="662" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M724 481 L724 590" class="mm"/>
+  <rect x="706" y="525" width="36" height="20" rx="3" class="flbg"/><text x="724" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M786 481 L786 590" class="mm"/>
+  <rect x="768" y="525" width="36" height="20" rx="3" class="flbg"/><text x="786" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M848 481 L848 590" class="mm"/>
+  <rect x="830" y="525" width="36" height="20" rx="3" class="flbg"/><text x="848" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M944 481 L944 590" class="mm"/>
+  <rect x="926" y="525" width="36" height="20" rx="3" class="flbg"/><text x="944" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1006 481 L1006 590" class="mm"/>
+  <rect x="988" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1006" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1068 481 L1068 590" class="mm"/>
+  <rect x="1050" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1068" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1130 481 L1130 590" class="mm"/>
+  <rect x="1112" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1130" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1226 481 L1226 590" class="mm"/>
+  <rect x="1208" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1226" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1288 481 L1288 590" class="mm"/>
+  <rect x="1270" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1288" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1350 481 L1350 590" class="mm"/>
+  <rect x="1332" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1350" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1412 481 L1412 590" class="mm"/>
+  <rect x="1394" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1412" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1508 481 L1508 590" class="mm"/>
+  <rect x="1490" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1508" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1570 481 L1570 590" class="mm"/>
+  <rect x="1552" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1570" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1632 481 L1632 590" class="mm"/>
+  <rect x="1614" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1632" y="539" text-anchor="middle" class="fl">多模</text>
+  <path d="M1694 481 L1694 590" class="mm"/>
+  <rect x="1676" y="525" width="36" height="20" rx="3" class="flbg"/><text x="1694" y="539" text-anchor="middle" class="fl">多模</text>
+  <rect x="50" y="580" width="530" height="415" rx="10" class="board"/>
+  <rect x="123" y="598" width="44" height="22" rx="3" class="sfp1"/><text x="145" y="613" text-anchor="middle" class="m">1G</text>
+  <rect x="85" y="620" width="120" height="52" rx="5" class="conv"/>
+  <text x="145" y="642" text-anchor="middle" class="lbl">光电转换器</text>
+  <text x="145" y="660" text-anchor="middle" class="s">SFP ⇄ RJ45</text>
+  <path d="M145 672 L145 712" class="cu"/>
+  <text x="153" y="697" class="s">网线</text>
+  <rect x="75" y="720" width="140" height="140" rx="6" class="nic"/>
+  <rect x="120" y="711" width="50" height="18" rx="2" class="rj45"/>
+  <text x="145" y="755" text-anchor="middle" class="tb">T510 #0</text>
+  <text x="145" y="779" text-anchor="middle" class="s">PS 网口 eth0</text>
+  <text x="145" y="800" text-anchor="middle" class="s">千兆电口</text>
+  <text x="145" y="830" text-anchor="middle" class="mono">module_id 0</text>
+  <rect x="293" y="598" width="44" height="22" rx="3" class="sfp1"/><text x="315" y="613" text-anchor="middle" class="m">1G</text>
+  <rect x="255" y="620" width="120" height="52" rx="5" class="conv"/>
+  <text x="315" y="642" text-anchor="middle" class="lbl">光电转换器</text>
+  <text x="315" y="660" text-anchor="middle" class="s">SFP ⇄ RJ45</text>
+  <path d="M315 672 L315 712" class="cu"/>
+  <text x="323" y="697" class="s">网线</text>
+  <rect x="245" y="720" width="140" height="140" rx="6" class="nic"/>
+  <rect x="290" y="711" width="50" height="18" rx="2" class="rj45"/>
+  <text x="315" y="755" text-anchor="middle" class="tb">T510 #1</text>
+  <text x="315" y="779" text-anchor="middle" class="s">PS 网口 eth0</text>
+  <text x="315" y="800" text-anchor="middle" class="s">千兆电口</text>
+  <text x="315" y="830" text-anchor="middle" class="mono">module_id 1</text>
+  <rect x="463" y="598" width="44" height="22" rx="3" class="sfp1"/><text x="485" y="613" text-anchor="middle" class="m">1G</text>
+  <rect x="425" y="620" width="120" height="52" rx="5" class="conv"/>
+  <text x="485" y="642" text-anchor="middle" class="lbl">光电转换器</text>
+  <text x="485" y="660" text-anchor="middle" class="s">SFP ⇄ RJ45</text>
+  <path d="M485 672 L485 712" class="cu"/>
+  <text x="493" y="697" class="s">网线</text>
+  <rect x="415" y="720" width="140" height="140" rx="6" class="nic"/>
+  <rect x="460" y="711" width="50" height="18" rx="2" class="rj45"/>
+  <text x="485" y="755" text-anchor="middle" class="tb">T510 #2</text>
+  <text x="485" y="779" text-anchor="middle" class="s">PS 网口 eth0</text>
+  <text x="485" y="800" text-anchor="middle" class="s">千兆电口</text>
+  <text x="485" y="830" text-anchor="middle" class="mono">module_id 2</text>
+  <text x="315" y="893" text-anchor="middle" class="h">电子学：T510 读出板 × 3（模块 0~2）</text>
+  <text x="315" y="917" text-anchor="middle" class="s">Xilinx Zynq UltraScale+ MPSoC · PetaLinux · PS 端运行 aarch64 sender</text>
+  <text x="315" y="940" text-anchor="middle" class="s">PS 千兆电口 → 网线 → 光电转换器 → 多模光纤 → 交换机</text>
+  <text x="315" y="963" text-anchor="middle" class="s">光电转换器与交换机对应端口插千兆光模块（850nm 多模）</text>
+  <rect x="605" y="580" width="1145" height="415" rx="10" class="host"/>
+  <rect x="640" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="662" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="702" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="724" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="764" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="786" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="826" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="848" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="625" y="636" width="260" height="150" rx="6" class="nic"/>
+  <rect x="635" y="612" width="54" height="44" rx="3" class="port"/><text x="662" y="639" text-anchor="middle" class="lbl">模块 3</text>
+  <rect x="697" y="612" width="54" height="44" rx="3" class="port"/><text x="724" y="639" text-anchor="middle" class="lbl">模块 4</text>
+  <rect x="759" y="612" width="54" height="44" rx="3" class="port"/><text x="786" y="639" text-anchor="middle" class="lbl">模块 5</text>
+  <rect x="821" y="612" width="54" height="44" rx="3" class="port"/><text x="848" y="639" text-anchor="middle" class="lbl">模块 6</text>
+  <text x="755" y="690" text-anchor="middle" class="t">万兆光网卡 #1</text>
+  <text x="755" y="712" text-anchor="middle" class="s">Intel X710 · 四口 10G SFP+</text>
+  <text x="755" y="734" text-anchor="middle" class="s">光模块 XG-SFP-SR（850nm 多模）×4</text>
+  <text x="755" y="756" text-anchor="middle" class="s">承载模块 3 ~ 6</text>
+  <rect x="922" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="944" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="984" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1006" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1046" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1068" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1108" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1130" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="907" y="636" width="260" height="150" rx="6" class="nic"/>
+  <rect x="917" y="612" width="54" height="44" rx="3" class="port"/><text x="944" y="639" text-anchor="middle" class="lbl">模块 7</text>
+  <rect x="979" y="612" width="54" height="44" rx="3" class="port"/><text x="1006" y="639" text-anchor="middle" class="lbl">模块 8</text>
+  <rect x="1041" y="612" width="54" height="44" rx="3" class="port"/><text x="1068" y="639" text-anchor="middle" class="lbl">模块 9</text>
+  <rect x="1103" y="612" width="54" height="44" rx="3" class="port"/><text x="1130" y="639" text-anchor="middle" class="lbl">模块 10</text>
+  <text x="1037" y="690" text-anchor="middle" class="t">万兆光网卡 #2</text>
+  <text x="1037" y="712" text-anchor="middle" class="s">四口 10G SFP+</text>
+  <text x="1037" y="734" text-anchor="middle" class="s">光模块 XG-SFP-SR（850nm 多模）×4</text>
+  <text x="1037" y="756" text-anchor="middle" class="s">承载模块 7 ~ 10</text>
+  <rect x="1204" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1226" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1266" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1288" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1328" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1350" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1390" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1412" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1189" y="636" width="260" height="150" rx="6" class="nic"/>
+  <rect x="1199" y="612" width="54" height="44" rx="3" class="port"/><text x="1226" y="639" text-anchor="middle" class="lbl">模块 11</text>
+  <rect x="1261" y="612" width="54" height="44" rx="3" class="port"/><text x="1288" y="639" text-anchor="middle" class="lbl">模块 12</text>
+  <rect x="1323" y="612" width="54" height="44" rx="3" class="port"/><text x="1350" y="639" text-anchor="middle" class="lbl">模块 13</text>
+  <rect x="1385" y="612" width="54" height="44" rx="3" class="port"/><text x="1412" y="639" text-anchor="middle" class="lbl">模块 14</text>
+  <text x="1319" y="690" text-anchor="middle" class="t">万兆光网卡 #3</text>
+  <text x="1319" y="712" text-anchor="middle" class="s">四口 10G SFP+</text>
+  <text x="1319" y="734" text-anchor="middle" class="s">光模块 XG-SFP-SR（850nm 多模）×4</text>
+  <text x="1319" y="756" text-anchor="middle" class="s">承载模块 11 ~ 14</text>
+  <rect x="1486" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1508" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1548" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1570" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1610" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1632" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1672" y="590" width="44" height="22" rx="3" class="sfp10"/><text x="1694" y="605" text-anchor="middle" class="m">10G</text>
+  <rect x="1471" y="636" width="260" height="150" rx="6" class="nic"/>
+  <rect x="1481" y="612" width="54" height="44" rx="3" class="port"/><text x="1508" y="639" text-anchor="middle" class="lbl">模块 15</text>
+  <rect x="1543" y="612" width="54" height="44" rx="3" class="port"/><text x="1570" y="639" text-anchor="middle" class="lbl">模块 16</text>
+  <rect x="1605" y="612" width="54" height="44" rx="3" class="port"/><text x="1632" y="639" text-anchor="middle" class="lbl">模块 17</text>
+  <rect x="1667" y="612" width="54" height="44" rx="3" class="port"/><text x="1694" y="639" text-anchor="middle" class="lbl">模块 18</text>
+  <text x="1601" y="690" text-anchor="middle" class="t">万兆光网卡 #4</text>
+  <text x="1601" y="712" text-anchor="middle" class="s">四口 10G SFP+</text>
+  <text x="1601" y="734" text-anchor="middle" class="s">光模块 XG-SFP-SR（850nm 多模）×4</text>
+  <text x="1601" y="756" text-anchor="middle" class="s">承载模块 15 ~ 18</text>
+  <text x="1177" y="830" text-anchor="middle" class="h">下位机：数据模拟主机（模块 3~18，共 16 路）</text>
+  <text x="1177" y="855" text-anchor="middle" class="s">浪潮 NP5570M5 · 4 张四口万兆光网卡共 16 个光口，每个光口承载 1 路模拟模块（1 个 sender 进程）</text>
+  <text x="1177" y="878" text-anchor="middle" class="s">每路 sender 绑定所在光口的源 IP；多个光口同网段，按源地址策略路由选口</text>
+  <text x="1177" y="901" text-anchor="middle" class="s">并设置 arp_ignore=1 / arp_announce=2（tools/setup-bench-network.sh 写入 NetworkManager 与 sysctl）</text>
+  <text x="1177" y="924" text-anchor="middle" class="s">外网 / 管理口 eno2np1（板载 X722）不参与数据链路</text>
+  <g transform="translate(60,1030)">
+    <path d="M0 10 L44 10" class="mm"/><text x="52" y="15" class="lbl">多模光纤</text>
+    <path d="M140 10 L184 10" class="cu"/><text x="192" y="15" class="lbl">网线</text>
+    <rect x="260" y="0" width="34" height="20" rx="3" class="sfp10"/><text x="277" y="14" text-anchor="middle" class="m">10G</text><text x="302" y="15" class="lbl">万兆光模块 XG-SFP-SR</text>
+    <rect x="480" y="0" width="34" height="20" rx="3" class="sfp1"/><text x="497" y="14" text-anchor="middle" class="m">1G</text><text x="522" y="15" class="lbl">千兆光模块</text>
+    <rect x="630" y="0" width="34" height="20" rx="3" class="port"/><text x="672" y="15" class="lbl">网卡光口</text>
+    <rect x="770" y="0" width="34" height="20" rx="3" class="conv"/><text x="812" y="15" class="lbl">光电转换器</text>
+    <rect x="925" y="0" width="34" height="20" rx="3" class="rj45"/><text x="967" y="15" class="lbl">RJ45 电口</text>
+  </g>
+</svg>

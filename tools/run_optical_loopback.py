@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-FRAME_BYTES = 4 + 44 + 1704 * 8 + 4  # wire frame, stored as-is in .bin
+FRAME_BYTES = 4 + 44 + 1704 * 4 + 4  # wire frame, stored as-is in .bin
 FRAME_ID_OFFSET = 16
 DEFAULT_TX_IFACE = "enp175s0f0"
 DEFAULT_RX_IFACE = "enp175s0f1"

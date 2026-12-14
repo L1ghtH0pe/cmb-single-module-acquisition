@@ -47,8 +47,7 @@ std::string field_at(std::size_t offset) {
     }
     if (offset < payload_end) {
         const auto relative = offset - payload_begin;
-        return "payload[channel=" + std::to_string(relative / kSampleBytes) + "]." +
-               (relative % kSampleBytes < 4 ? "re" : "im");
+        return "payload[channel=" + std::to_string(relative / kSampleBytes) + "]";
     }
     return "payload_crc";
 }

@@ -34,6 +34,8 @@ struct Options {
     std::filesystem::path timing_log{};
     std::filesystem::path save_sent_dir{};
     std::filesystem::path input_path{};
+    std::optional<bool> gen_random{};  // --gen-pattern: unset = live simulation, false = counter, true = random
+    std::uint64_t seed{cmb::sender::kDefaultSeed};
     bool validate_input_module{false};
     std::uint16_t rate_hz{cmb::proto::kSampleRateHz};
     std::uint64_t deadline_us{0};  // 0: frame period + kDeadlineSlackUs
@@ -94,7 +96,7 @@ std::uint16_t parse_module_id(const char* text) {
 void print_usage() {
     std::cerr << "usage: sender [host] [port] [frame_count]"
                  " [--module-id <id>] [--bind-host <local-ip>] [--timing-log <path>] [--deadline-us <count>] [--rate-hz <n>]"
-                 " [--save-sent <dir>] [--input <file.bin|dir>]\n";
+                 " [--save-sent <dir>] [--input <file.bin|dir> | --gen-pattern counter|random [--seed <n>]]\n";
 }
 
 Options parse_options(int argc, char** argv) {
@@ -128,6 +130,20 @@ Options parse_options(int argc, char** argv) {
                 throw std::invalid_argument("--input requires a .bin file or directory");
             }
             options.input_path = argv[index];
+        } else if (argument == "--gen-pattern") {
+            if (++index == argc) {
+                throw std::invalid_argument("--gen-pattern requires counter or random");
+            }
+            const std::string pattern = argv[index];
+            if (pattern != "counter" && pattern != "random") {
+                throw std::invalid_argument("--gen-pattern must be counter or random");
+            }
+            options.gen_random = pattern == "random";
+        } else if (argument == "--seed") {
+            if (++index == argc) {
+                throw std::invalid_argument("--seed requires a value");
+            }
+            options.seed = cmb::sender::normalize_seed(std::stoull(argv[index]));
         } else if (argument == "--rate-hz") {
             if (++index == argc) {
                 throw std::invalid_argument("--rate-hz requires a value");
@@ -155,6 +171,9 @@ Options parse_options(int argc, char** argv) {
     }
     if (options.deadline_us == 0) {
         options.deadline_us = 1'000'000 / options.rate_hz + kDeadlineSlackUs;
+    }
+    if (options.gen_random && !options.input_path.empty()) {
+        throw std::invalid_argument("--gen-pattern and --input are mutually exclusive");
     }
     return options;
 }
@@ -221,6 +240,7 @@ int main(int argc, char** argv) {
     if (input) {
         bytes.resize(cmb::proto::kWireFrameSize);
     }
+    std::uint64_t rng_state = options.seed;
     std::uint64_t first_frame_id = 0;
     std::uint64_t last_frame_id = 0;
     // Schedule from the start time so 1e9 / rate_hz rounding does not accumulate (240 Hz = 4166666.67 ns).
@@ -267,7 +287,11 @@ int main(int argc, char** argv) {
                 return 10;
             }
         } else {
-            cmb::sender::fill_frame(frame, frame_id, monotonic_ns(), options.module_id, options.rate_hz);
+            if (options.gen_random) {
+                cmb::sender::fill_frame_reproducible(frame, frame_id, options.module_id, options.rate_hz, *options.gen_random, rng_state);
+            } else {
+                cmb::sender::fill_frame(frame, frame_id, monotonic_ns(), options.module_id, options.rate_hz);
+            }
             cmb::sender::encode_frame_into(frame, bytes);
         }
         if (frame_id == 0) {

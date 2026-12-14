@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run ten independent sender/receiver processes on localhost."""
+"""Run N independent sender/receiver processes (default: the 19-module allocation) on localhost."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-FRAME_BYTES = 4 + 44 + 1704 * 8 + 4  # wire frame, stored as-is in .bin
+FRAME_BYTES = 4 + 44 + 1704 * 4 + 4  # wire frame, stored as-is in .bin
 FRAME_ID_OFFSET = 16
 
 
@@ -45,8 +45,8 @@ def parse_config(path: Path) -> list[Channel]:
         seen_ids.add(module_id)
         seen_ports.add(port)
         channels.append(Channel(module_id, port))
-    if len(channels) != 10:
-        raise ValueError(f"{path}: expected exactly 10 channels, got {len(channels)}")
+    if not channels:
+        raise ValueError(f"{path}: no channels configured")
     return channels
 
 
@@ -117,10 +117,10 @@ def stop_all(processes: list[subprocess.Popen[str]]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     root = Path(__file__).resolve().parents[1]
-    parser.add_argument("--config", type=Path, default=root / "configs" / "ten-channel.example.conf")
+    parser.add_argument("--config", type=Path, default=root / "configs" / "modules-19.localhost.conf")
     parser.add_argument("--frames", type=int, default=1000)
     parser.add_argument("--build-dir", type=Path, default=root / "build")
-    parser.add_argument("--output", type=Path, default=Path("/tmp/cmb-ten-way-local"))
+    parser.add_argument("--output", type=Path, default=Path("/tmp/cmb-multi-local"))
     args = parser.parse_args()
     args.config = args.config.resolve()
     args.build_dir = args.build_dir.resolve()

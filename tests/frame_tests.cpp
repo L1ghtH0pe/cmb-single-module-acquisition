@@ -16,7 +16,7 @@ cmb::proto::Frame make_sample_frame() {
     frame.header.timestamp_ns = 123456789ULL;
     frame.payload.resize(cmb::proto::kChannelCount);
     for (std::size_t i = 0; i < frame.payload.size(); ++i) {
-        frame.payload[i] = {static_cast<std::int32_t>(i), -static_cast<std::int32_t>(i) - 1};
+        frame.payload[i] = (i & 1) ? -static_cast<std::int32_t>(i) : static_cast<std::int32_t>(i);
     }
     return frame;
 }
@@ -77,7 +77,8 @@ void test_wire_format_uses_little_endian() {
     auto frame = make_sample_frame();
     const auto bytes = cmb::proto::serialize_frame(frame);
     assert(bytes.size() == cmb::proto::kWireFrameSize);
-    assert(bytes.size() == 4 + 44 + 1704 * 8 + 4);
+    assert(bytes.size() == 4 + 44 + 1704 * 4 + 4);
+    assert(bytes.size() == 6868);
     assert(static_cast<unsigned char>(bytes[0]) == 44);
     assert(static_cast<unsigned char>(bytes[1]) == 0);
     assert(static_cast<unsigned char>(bytes[4]) == 0x31);
@@ -86,7 +87,7 @@ void test_wire_format_uses_little_endian() {
     assert(static_cast<unsigned char>(bytes[7]) == 0x43);
 }
 
-void test_payload_is_complex_int32_re_then_im() {
+void test_payload_is_one_int32_per_channel() {
     const auto bytes = cmb::proto::serialize_frame(make_sample_frame());
     auto read_i32 = [&](std::size_t offset) {
         std::uint32_t value = 0;
@@ -96,11 +97,11 @@ void test_payload_is_complex_int32_re_then_im() {
         return static_cast<std::int32_t>(value);
     };
     constexpr std::size_t payload = cmb::proto::kFramePrefixSize + cmb::proto::kHeaderSize;
-    // Channel 1: re = 1, im = -2; channel 1703 is the last 8 bytes before payload_crc.
-    assert(read_i32(payload + 8) == 1);
-    assert(read_i32(payload + 12) == -2);
-    assert(read_i32(payload + 1703 * 8) == 1703);
-    assert(read_i32(payload + 1703 * 8 + 4) == -1704);
+    // Channel i is the i-th 4-byte word; odd channels are negative in the sample frame.
+    assert(read_i32(payload) == 0);
+    assert(read_i32(payload + 4) == -1);
+    assert(read_i32(payload + 8) == 2);
+    assert(read_i32(payload + 1703 * 4) == -1703);
 }
 
 void test_validate_rejects_unknown_sample_format() {
@@ -142,7 +143,7 @@ int main() {
     test_validate_rejects_bad_magic();
     test_deserialize_rejects_misaligned_payload_length();
     test_wire_format_uses_little_endian();
-    test_payload_is_complex_int32_re_then_im();
+    test_payload_is_one_int32_per_channel();
     test_validate_rejects_unknown_sample_format();
     std::cout << "frame_tests passed\n";
     return 0;

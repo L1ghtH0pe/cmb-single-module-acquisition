@@ -1,6 +1,7 @@
 .claude/
 build/
 build-aarch64/
+build-static/
 configs/*.local.conf
 logs/
 captures/raw/

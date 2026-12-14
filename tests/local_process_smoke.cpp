@@ -38,7 +38,7 @@ struct ProcessHandle {
     int exit_code{1};
 };
 
-constexpr std::uintmax_t kWireFrameBytes = 4 + 44 + 1704 * 8 + 4;
+constexpr std::uintmax_t kWireFrameBytes = 4 + 44 + 1704 * 4 + 4;
 
 std::string read_file(const fs::path& path) {
     std::ifstream in(path, std::ios::binary);
