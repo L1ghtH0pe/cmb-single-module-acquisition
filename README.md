@@ -5,12 +5,18 @@
 已确定的目标部署拓扑为：
 
 ```text
-下位机 PCIe SFP 光网卡（目标 10 口） ── 10 路光纤 ── 交换机 ── 普通电脑（receiver）
+下位机（浪潮 NP5570M5）── 4 张四口万兆光网卡 × 16 路 ──┐
+3 块 T510 Zynq PS 板 ── 电转光模块 ──────────────────────┤ 万兆光纤交换机 ── 上位机（HP Z440）receiver
 ```
 
-当前下位机已安装一张 Intel 82599ES 双口 SFP+ 网卡，系统接口为 `enp175s0f0` 和 `enp175s0f1`。2026-09-03 检查时两口均已建立 1 Gb/s 全双工链路；这是当前现场快照，不代表最终十路接口速率。交换机型号、上位机网口、IP/VLAN/路由和最终协商速率由网络负责人确定。
+**当前部署状态（2026-12-14）**：已完成 19 路联合测试，0 丢帧，0 误码，结论通过。
 
-> **定位**：验证原型，不是量产系统。sender 目前生成模拟数据；真实探测器数据源、最终 19 路网络配置、PTP/硬件时间戳、故障恢复和长期运行策略尚未完成。
+- 上位机 HP Z440，192.168.1.10，Intel 82599ES 光网卡（`ens4f0`）
+- 下位机 浪潮 NP5570M5，4 张四口万兆卡共 16 个光口（`enp27`/`enp95`/`enp134`/`enp175`），IP .203~.218
+- 3 块 T510 Zynq UltraScale+ MPSoC，IP 192.168.1.102/103/104，PS 端通过电转光模块 + 多模光纤接交换机
+- 万兆光纤交换机，所有设备同一二层（192.168.1.0/24），无 VLAN 隔离
+
+> **定位**：验证原型，不是量产系统。sender 目前生成模拟数据；真实探测器数据源、PTP/硬件时间戳、故障恢复和长期运行策略尚未完成。
 
 ## 当前实现
 
@@ -127,18 +133,20 @@ captures/raw/segment-000001.bin
 
 ## 当前状态
 
-截至 **2026-09-04**，代码已具备单模块 TCP 采集、CRC/解析/连续性检查、指标记录、分段落盘、单机回归、Linux 光口脚本、19 路 localhost 软件验证和分主机 19 路进程启动能力。
+截至 **2026-12-14**，系统已完成 19 路真实硬件联合测试（3 块 Zynq 板 + 16 路模拟），0 丢帧，0 误码，结论通过。
 
-已记录的历史结果：
+已记录的测试结果：
 
-- Windows/MSYS2 本地 10 分钟 smoke 已通过。
-- 单路真实双光口 200 Hz / 10 分钟验收已记录（v1 协议，6864-byte 标量帧）：120000 帧完整，连续性、CRC、解析、TCP/NIC 错误正常，sender/receiver deadline miss 为 0。
+- 单路真实双光口 200 Hz / 10 分钟验收（v1 协议，6864-byte 标量帧）：120000 帧完整，连续性、CRC、解析、TCP/NIC 错误正常。
+- 单路 Zynq PS 板通过光纤链路 200 Hz 验收（v3 协议，6868-byte 标量帧）：60000 帧，0 丢帧，0 误码。
+- 19 路联合测试（3 块 Zynq 板 + 16 路模拟），每路 1000 帧，200 Hz：0 丢帧，0 误码，误码率 0，全部路符合。
 
-这些是历史测试记录，不代表当前机器或未来硬件环境自动满足相同结果。以下内容仍未正式实现或验收：
+以下内容仍未正式验收：
 
-- 网络负责人提供最终交换机、上位机网口、IP/VLAN/路由和链路速率后，完成真实 19 路物理链路联调与验收。
+- 24/72 小时长时间运行验收（12 小时命令：`--frames 8640000`）。
 - PTP、硬件时间戳和正式端到端延迟阈值。
-- 真实探测器前端数据源、生产级恢复/重连、权限隔离和 24/72 小时最终验收。
+- 真实探测器前端数据源（现在使用模拟数据）。
+- 重启后网络配置持久化验证（配置已写入 NetworkManager 和 sysctl，但尚未重启验证）。
 
 ## 快速开始
 
@@ -234,11 +242,11 @@ python3 tools/run_multi_local_smoke.py \
 
 | 文件 | 模块 | 每行字段 |
 |---|---|---|
-| `configs/sim-16.example.conf` | 模拟 3..18，本机进程 | `module_id tx_iface rx_iface tx_ip rx_ip port tx_namespace rx_namespace`（8 个） |
-| `configs/ps-boards.example.conf` | Zynq 板 0..2，SSH 远程 | `module_id ssh_host ssh_user board_ip rx_ip port remote_sender_path`（7 个） |
+| `configs/sim-16.conf` | 模拟 3..18，下位机 16 个光口 | `module_id tx_iface rx_iface tx_ip rx_ip port tx_namespace rx_namespace`（8 个） |
+| `configs/ps-boards.conf` | Zynq 板 0..2，SSH 远程 | `module_id ssh_host ssh_user board_ip rx_ip port remote_sender_path`（7 个） |
 | `configs/modules-19.localhost.conf` | 19 路全部本机模拟，用于演练 | 同模拟行，地址为 127.0.0.1 |
 
-不带 `--config` 时默认合并前两个示例文件（19 路）；示例里的地址是占位值，真实运行前必须替换。
+不带 `--config` 时默认合并前两个配置文件（19 路）。
 
 | 角色 | 在哪台机器运行 | 作用 |
 |---|---|---|
@@ -261,18 +269,17 @@ python3 tools/run_multi_local_smoke.py \
 ./tools/run-multi-host.sh --role run --config configs/modules-19.localhost.conf --expect-modules 19 \
     --frames 1000 --generate --source-dir /tmp/cmb-src --output /tmp/cmb-run
 
-# 台架：这台机器既是 receiver、又起 16 路模拟、同时 ssh 触发三块板子
-./tools/run-multi-host.sh --role check  --expect-modules 19
-./tools/run-multi-host.sh --role run    --expect-modules 19 --generate --frames 60000 \
-    --source-dir <源数据目录> --output <输出目录>
+# 台架测试（1000 帧冒烟，约 5 秒）
+./tools/run-multi-host.sh --role check --expect-modules 19   # 先确认所有硬件就绪
+./tools/run-multi-host.sh --role run --expect-modules 19 --generate \
+    --frames 1000 --source-dir /tmp/cmb-src --output /tmp/cmb-run
 
-# 真实分机部署（把 --frames 改成 8640000 即 12 小时）
+# 完整验收（12 小时，8640000 帧，三机分工）
 C="--expect-modules 19 --frames 8640000 --rate-hz 200 --generate"
-./tools/run-multi-host.sh --role prepare  $C --source-dir <源数据目录>                    # 控制主机
-./tools/run-multi-host.sh --role receiver $C --output <输出目录>                          # 控制主机
-./tools/run-multi-host.sh --role sender   $C --only sim    --output <输出目录>            # 发送主机
-./tools/run-multi-host.sh --role sender   $C --only boards --output <输出目录>            # 能 ssh 到板子的机器
-./tools/run-multi-host.sh --role report   $C --source-dir <源数据目录> --output <输出目录> # 控制主机
+./tools/run-multi-host.sh --role receiver $C --output <输出目录>                          # 上位机先启动
+./tools/run-multi-host.sh --role sender   $C --only sim    --output <输出目录>            # 下位机
+./tools/run-multi-host.sh --role sender   $C --only boards --output <输出目录>            # 下位机（ssh 触发板子）
+./tools/run-multi-host.sh --role report   $C --source-dir <源数据目录> --output <输出目录> # 上位机
 ```
 
 启动前可加 `--dry-run` 只校验配置并打印命令。每个角色默认写入 `/tmp/cmb-multi-host/<role>/`，每个 module 使用独立工作目录、日志、metrics 和 capture；输出目录已有结果时拒绝覆盖，启动前检查磁盘空间。sender 通过 `--bind-host <tx_ip>` 绑定源地址，receiver 绑定 `<rx_ip>:<port>`；脚本不会配置物理接口、地址、VLAN、路由或交换机，也不会创建 namespace（配置里的 namespace 必须事先存在，不用时写 `-`）。`tx_iface`/`rx_iface` 只作现场端口映射记录。
@@ -419,14 +426,17 @@ sender/       模拟数据生成、编码和 TCP 发送
 receiver/     TCP 接收、解析、连续性和队列
 tests/        CTest 单元与进程 smoke
 tools/        单路、19 路和光口测试 runner；frame_check/ 收发校验工具
-configs/      19 路配置：sim-16（模拟 3..18）、ps-boards（Zynq 板 0..2）、modules-19.localhost（本机演练）
-docs/         多模块验证说明
+                setup-bench-network.sh   网络持久化配置（IP、策略路由、ARP）
+                discover_ports.py        识别万兆光口，--assign 自动填 sim-16.conf
+                provision_board.py       串口一键配置新 T510 板（IP/SSH 密钥/sender 部署）
+configs/      19 路配置：sim-16.conf（模拟 3..18）、ps-boards.conf（Zynq 板 0..2）、modules-19.localhost.conf（本机演练）
+docs/         多模块验证说明、hardware-topology.svg/png 硬件拓扑图
 ```
 
 ## 后续工作
 
-1. 获取网络负责人确认的交换机、上位机网口、IP/VLAN/路由和最终链路速率配置。
-2. 在当前双口基础上联调“下位机 SFP → 光纤 → 交换机 → 普通电脑”，再扩展到目标 19 路。
-3. 在双机环境完成每路 1000 帧、10 分钟、1 小时和 24 小时测试。
-4. 根据现场拓扑决定 PTP、硬件时间戳、UDP 数据面和正式延迟指标。
-5. 接入真实探测器数据源，再进行 24/72 小时长期验收。
+1. **重启验证**：重启下位机和上位机，确认网络配置（IP、策略路由、ARP 设置）自动恢复，三机全部在线后再跑一次 19 路冒烟测试。
+2. **长时运行验收**：跑 12 小时（8640000 帧/路），检查磁盘空间、TCP 断连、丢帧和 deadline miss 情况。
+3. **接入真实探测器数据源**：替换 sender 的模拟数据生成，接入 PL 端真实采样流，验证帧格式和通道映射。
+4. **PTP / 硬件时间戳**：引入 PTP 对时，使 `timestamp_ns` 字段可用于跨模块时间对齐。
+5. **24/72 小时最终验收**：在真实数据源和完整硬件环境下完成正式长期验收。
