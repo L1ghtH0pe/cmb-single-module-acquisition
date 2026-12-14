@@ -236,7 +236,7 @@ python3 tools/run_multi_local_smoke.py \
 
 ### 19 路联合测试（3 块 Zynq 板 + 16 路模拟）
 
-19 个探测模块的 module_id 分配：**0..2 是真实 Zynq PS 端板子**（每块板子通过电转光模块和光纤连回控制主机），**3..18 是单台主机上的 16 路数据模拟软件**。两者共用同一组 receiver，端口统一编号 19000..19018。`tools/run_multi_host.py`（脚本别名 `run-multi-host.sh`）用同一套命令管理全部 19 路。
+19 个探测模块的 module_id 分配：**0..2 是真实 Zynq PS 端板子**（每块板子通过电转光模块和光纤连回控制主机），**3..18 是下位机上的 16 路数据模拟软件**。两者共用同一组 receiver，端口统一编号 19000..19018。`tools/run_multi_host.py` 用同一套命令管理全部 19 路，`tools/run_19.sh` 是一键测试脚本。
 
 配置文件按行区分两种模块，可用多个 `--config` 合并，`module_id` 和 `port` 跨文件必须唯一，`--expect-modules 19` 可校验总数：
 
@@ -269,18 +269,40 @@ python3 tools/run_multi_local_smoke.py \
 ./tools/run-multi-host.sh --role run --config configs/modules-19.localhost.conf --expect-modules 19 \
     --frames 1000 --generate --source-dir /tmp/cmb-src --output /tmp/cmb-run
 
-# 台架测试（1000 帧冒烟，约 5 秒）
-./tools/run-multi-host.sh --role check --expect-modules 19   # 先确认所有硬件就绪
-./tools/run-multi-host.sh --role run --expect-modules 19 --generate \
-    --frames 1000 --source-dir /tmp/cmb-src --output /tmp/cmb-run
+# 台架测试（1000 帧冒烟，约 15 秒）
+./tools/run_19.sh --frames 1000
 
-# 完整验收（12 小时，8640000 帧，三机分工）
-C="--expect-modules 19 --frames 8640000 --rate-hz 200 --generate"
-./tools/run-multi-host.sh --role receiver $C --output <输出目录>                          # 上位机先启动
-./tools/run-multi-host.sh --role sender   $C --only sim    --output <输出目录>            # 下位机
-./tools/run-multi-host.sh --role sender   $C --only boards --output <输出目录>            # 下位机（ssh 触发板子）
-./tools/run-multi-host.sh --role report   $C --source-dir <源数据目录> --output <输出目录> # 上位机
+# 只测三块 Zynq 板
+./tools/run_19.sh --frames 1000 --only boards
+
+# 完整验收（12 小时，8640000 帧）
+./tools/run_19.sh --frames 8640000
 ```
+
+如需分步控制，也可以手动按角色运行：
+
+```bash
+# 1. 确认硬件就绪
+python3 tools/run_multi_host.py --role check --expect-modules 19
+
+# 2. 上位机起 receiver（在上位机终端执行）
+cd ~/cmb
+python3 tools/run_multi_host.py --role receiver \
+  --config configs/sim-16.conf --config configs/ps-boards.conf \
+  --frames 1000 --output /tmp/cmb-test
+
+# 3. 下位机发 sender（在下位机终端执行，等 receiver 打印 ready 后）
+python3 tools/run_multi_host.py --role sender \
+  --config configs/sim-16.conf --config configs/ps-boards.conf \
+  --frames 1000 --generate --output /tmp/cmb-test
+
+# 4. 上位机生成报告
+python3 tools/run_multi_host.py --role prepare \
+  --config configs/sim-16.conf --config configs/ps-boards.conf \
+  --frames 1000 --source-dir /tmp/cmb-test/src
+python3 tools/run_multi_host.py --role report \
+  --config configs/sim-16.conf --config configs/ps-boards.conf \
+  --frames 1000 --source-dir /tmp/cmb-test/src --output /tmp/cmb-test
 
 启动前可加 `--dry-run` 只校验配置并打印命令。每个角色默认写入 `/tmp/cmb-multi-host/<role>/`，每个 module 使用独立工作目录、日志、metrics 和 capture；输出目录已有结果时拒绝覆盖，启动前检查磁盘空间。sender 通过 `--bind-host <tx_ip>` 绑定源地址，receiver 绑定 `<rx_ip>:<port>`；脚本不会配置物理接口、地址、VLAN、路由或交换机，也不会创建 namespace（配置里的 namespace 必须事先存在，不用时写 `-`）。`tx_iface`/`rx_iface` 只作现场端口映射记录。
 
@@ -429,6 +451,7 @@ tools/        单路、19 路和光口测试 runner；frame_check/ 收发校验�
                 setup-bench-network.sh   网络持久化配置（IP、策略路由、ARP）
                 discover_ports.py        识别万兆光口，--assign 自动填 sim-16.conf
                 provision_board.py       串口一键配置新 T510 板（IP/SSH 密钥/sender 部署）
+                run_19.sh                一键 19 路联合测试（receiver 在上位机，sender 在下位机）
 configs/      19 路配置：sim-16.conf（模拟 3..18）、ps-boards.conf（Zynq 板 0..2）、modules-19.localhost.conf（本机演练）
 docs/         多模块验证说明、hardware-topology.svg/png 硬件拓扑图
 ```
