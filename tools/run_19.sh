@@ -5,7 +5,7 @@
 # 前提：已配置 SSH 免密 mxz@192.168.1.10 和 petalinux@192.168.1.10[2-4]
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 UPPER=mxz@192.168.1.10
-FRAMES=1000; RATE=200; ONLY=all; TS=$(date +%Y%m%d_%H%M%S)
+FRAMES=1000; RATE=200; ONLY=all; [ "$RATE" -gt 0 ] || RATE=200; TS=$(date +%Y%m%d_%H%M%S)
 # 本机配置路径（绝对）
 LOCAL_CONFIGS="--config $ROOT/configs/sim-16.conf --config $ROOT/configs/ps-boards.conf --expect-modules 19"
 # 上位机配置路径（相对 ~/cmb/）
@@ -66,7 +66,7 @@ ssh -o BatchMode=yes "$UPPER" "grep 'ready:' '${OUT}.log'"
 # --- 本机发 sender（板子通过 SSH 触发）---
 echo "--- sender 发送中 ---"
 cd "$ROOT"
-python3 tools/run_multi_host.py --role sender $C --generate --output /tmp/cmb-sender-${TS} \
+python3 tools/run_multi_host.py --role sender $C_LOCAL --generate --output /tmp/cmb-sender-${TS} \
   | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
@@ -76,8 +76,9 @@ for r in failed: print(f'  FAIL module {r[\"module_id\"]} exit={r[\"exit\"]}')
 "
 
 # --- 等待 receiver 结束 ---
-echo -n "等待 receiver 结束..."
-for i in $(seq 1 180); do
+WAIT=$(( FRAMES / RATE + 180 ))
+echo -n "等待 receiver 结束（最多 ${WAIT} 秒）..."
+for i in $(seq 1 "$WAIT"); do
   sleep 1; echo -n "."
   if ssh -o BatchMode=yes "$UPPER" "! pgrep -x receiver >/dev/null"; then break; fi
 done
